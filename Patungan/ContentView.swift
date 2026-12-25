@@ -18,52 +18,7 @@ struct ContentView: View {
                 .font(.largeTitle)
                 .bold()
             
-            Form {
-                Section {
-                    Text("Amount")
-                    TextField("Amount", value: $amount, format: .currency(code: "IDR"))
-                        .keyboardType(.decimalPad)
-                        .textFieldStyle(.bordered)
-                }
-                Section {
-                    Stepper("Number of People (\(people))", value: $people, in: 1...maxPeople)
-                }
-                
-                Section {
-                    Picker("Service charge", selection: $selectedServiceCharge) {
-                        ForEach(serviceCharges, id: \.self) { num in
-                            Text("\(convertToPercentages(num))%")
-                        }
-                    }
-                    
-                    Picker("Tax rates", selection: $selectedTaxRates) {
-                        ForEach(taxRates, id: \.self) { num in
-                            Text("\(convertToPercentages(num))%")
-                        }
-                    }
-                }
-            }
-            .scrollContentBackground(.hidden)
-            
-            VStack(spacing: 24) {
-                HStack {
-                    Text("Each Person Pays")
-                        .font(.headline)
-                        .bold()
-                    Spacer()
-                    Text("Rp\(result)")
-                        .font(.title)
-                        .bold()
-                }
-                .foregroundStyle(.background)
-                .padding()
-                .frame(maxWidth: .infinity, minHeight: 80)
-                .background {
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(.primary)
-                }
-                .padding(.horizontal)
-            }
+            FormView(amount: $amount, people: $people, result: $result, selectedServiceCharge: $selectedServiceCharge, selectedTaxRates: $selectedTaxRates)
         }
         .onChange(of: amount) {
             result = calculateBill(amount, people, selectedServiceCharge, selectedTaxRates)
@@ -80,10 +35,6 @@ struct ContentView: View {
         .padding()
     }
     
-    func convertToPercentages(_ num: Double) -> String {
-        String(num * 100 / 100)
-    }
-    
     func calculateBill(_ amount: Int, _ people: Int, _ serviceCharge: Double, _ taxRate: Double) -> Int {
         let serviceChargeBill: Double = Double(amount) + (Double(amount) * serviceCharge / 100)
         let afterTaxBill: Double = serviceChargeBill + (serviceChargeBill * taxRate / 100)
@@ -96,8 +47,4 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-}
-
-#Playground {
-    _ = 1 + 2
 }
