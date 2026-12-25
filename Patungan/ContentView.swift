@@ -3,7 +3,8 @@ import Playgrounds
 
 struct ContentView: View {
     @State var amount: Int = 0
-    @State var people: Int = 0
+    @State var people: Int = 1
+    @State var result: Int = 0
     @State var selectedServiceCharge: Double = 0
     @State var selectedTaxRates: Double = 0
     
@@ -13,15 +14,19 @@ struct ContentView: View {
     
     var body: some View {
         VStack(spacing: 16) {
+            Text("Patungan")
+                .font(.largeTitle)
+                .bold()
+            
             Form {
                 Section {
                     Text("Amount")
                     TextField("Amount", value: $amount, format: .currency(code: "IDR"))
                         .keyboardType(.decimalPad)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(.bordered)
                 }
                 Section {
-                    Stepper("Number of People (\(people))", value: $people, in: 0...maxPeople)
+                    Stepper("Number of People (\(people))", value: $people, in: 1...maxPeople)
                 }
                 
                 Section {
@@ -41,36 +46,51 @@ struct ContentView: View {
             .scrollContentBackground(.hidden)
             
             VStack(spacing: 24) {
-                Button("Calculate") {
-                    
-                }
-                .font(.headline)
-                .buttonStyle(.borderedProminent)
-                
                 HStack {
-                    Text("RESULT")
-                        .font(.title)
+                    Text("Each Person Pays")
+                        .font(.headline)
                         .bold()
                     Spacer()
-                    Text("0")
-                        .font(.largeTitle)
+                    Text("Rp\(result)")
+                        .font(.title)
                         .bold()
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(.background)
                 .padding()
                 .frame(maxWidth: .infinity, minHeight: 80)
                 .background {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(.black.opacity(0.3))
+                        .fill(.primary)
                 }
                 .padding(.horizontal)
             }
+        }
+        .onChange(of: amount) {
+            result = calculateBill(amount, people, selectedServiceCharge, selectedTaxRates)
+        }
+        .onChange(of: people) {
+            result = calculateBill(amount, people, selectedServiceCharge, selectedTaxRates)
+        }
+        .onChange(of: selectedServiceCharge) {
+            result = calculateBill(amount, people, selectedServiceCharge, selectedTaxRates)
+        }
+        .onChange(of: selectedTaxRates) {
+            result = calculateBill(amount, people, selectedServiceCharge, selectedTaxRates)
         }
         .padding()
     }
     
     func convertToPercentages(_ num: Double) -> String {
         String(num * 100 / 100)
+    }
+    
+    func calculateBill(_ amount: Int, _ people: Int, _ serviceCharge: Double, _ taxRate: Double) -> Int {
+        let serviceChargeBill: Double = Double(amount) + (Double(amount) * serviceCharge / 100)
+        let afterTaxBill: Double = serviceChargeBill + (serviceChargeBill * taxRate / 100)
+        
+        let finalBill: Int = Int(afterTaxBill) / people
+        
+        return finalBill
     }
 }
 
